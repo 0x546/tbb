@@ -135,7 +135,8 @@ public class LobbyManager {
             return result;
         }
 
-        // No switching ready state?
+        player.ready = !player.ready;
+
         result.success = true;
         result.message = player.ready ? "You are ready." : "You are no longer ready.";
         result.lobbyState = toLobbyState(lobby);
