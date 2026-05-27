@@ -160,7 +160,7 @@ public class LobbyManager {
     /** Attempts to join the first available public lobby. */
     private Network.LobbyOperationResult joinRandomPublicLobby(Account account) {
         for (Lobby lobby : lobbiesById.values()) {
-            if ("Public".equalsIgnoreCase(lobby.settings.lobbyMode)) { // Something's missing here
+            if ("Public".equalsIgnoreCase(lobby.settings.lobbyMode) && hasJoinableSlot(lobby)) {
                 return joinLobby(account, lobby);
             }
         }
