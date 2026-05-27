@@ -232,9 +232,10 @@ public class GameManager {
         }
         applyTurnDirectionChange(session, resolvedPlayPileCardId);
         session.pendingDrawCount = extractDrawPenalty(resolvedPlayPileCardId);
-        // TODO
+        advanceToNextTurn(session, extractTurnAdvanceCount(resolvedPlayPileCardId));
+        broadcastLobbyGameState(session);
         maybeHandleBotDuoCallout(session);
-        // TODO
+        resolveCurrentTurn(session);
     }
 
     /** Draws cards for a human player according to turn rules. */
@@ -363,7 +364,7 @@ public class GameManager {
             }
 
             Network.GameStateUpdate update = new Network.GameStateUpdate();
-            // Something is missing here
+            update.playerIndex = i;
             update.topPlayPileCardId = session.topPlayPileCardId;
             update.currentTurnUsername = currentTurnUsername;
             update.currentPlayerCanDraw = session.currentPlayerCanDraw;
