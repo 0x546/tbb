@@ -750,7 +750,15 @@ public class GameManager {
 
     /** Returns the draw penalty caused by a played card. */
     private int extractDrawPenalty(String cardId) {
-        // TODO
+        if (cardId == null) {
+            return 0;
+        }
+        if (cardId.contains(CHANGE_COLOR_PLUS_4)) {
+            return 4;
+        }
+        if (cardId.contains("_plus_2_")) {
+            return 2;
+        }
         return 0;
     }
 
