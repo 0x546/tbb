@@ -599,7 +599,6 @@ public class GameManager {
         return pickRandomNumberedCardId();
     }
 
-    // Incomplete function
     /** Builds and shuffles a fresh draw pile. */
     private List<String> createShuffledDrawPile() {
         List<String> drawPile = new ArrayList<>();
@@ -619,6 +618,7 @@ public class GameManager {
             drawPile.add(CHANGE_COLOR_PLUS_4);
         }
 
+        Collections.shuffle(drawPile, random);
         return drawPile;
     }
 
