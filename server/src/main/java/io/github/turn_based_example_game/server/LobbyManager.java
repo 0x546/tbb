@@ -36,6 +36,12 @@ public class LobbyManager {
 
     /** Routes lobby-related packets for an authenticated account. */
     public synchronized boolean handlePacket(Account account, Object object) {
+        if (object instanceof Network.CreateLobbyRequest request) {
+            Network.LobbyOperationResult result = createLobby(account, request.settings);
+            account.sendPacket(result);
+            return true;
+        }
+
         if (object instanceof Network.ToggleLobbyReadyRequest) {
             Network.LobbyOperationResult result = toggleReady(account);
             if (!result.success) {

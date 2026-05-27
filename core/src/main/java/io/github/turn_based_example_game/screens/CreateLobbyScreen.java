@@ -18,7 +18,11 @@ import io.github.turn_based_example_game.Main;
 import io.github.turn_based_example_game.Network;
 import io.github.turn_based_example_game.NetworkManager;
 
+import java.util.function.Consumer;
+
 public class CreateLobbyScreen extends Stage {
+
+    private final Consumer<Network.LobbyOperationResult> lobbyOperationListener;
 
     /** Builds the screen that lets a player choose lobby settings. */
     public CreateLobbyScreen(Main game) {
@@ -34,6 +38,8 @@ public class CreateLobbyScreen extends Stage {
         addActor(backgroundImage);
 
         Label screenLabel = new Label("Lobby options", skin);
+        Label statusLabel = new Label("", skin);
+        statusLabel.setColor(Color.SCARLET);
         TextButton.TextButtonStyle optionButtonStyle = createOptionButtonStyle(skin);
         TextButton twoPlayers = new TextButton("2", optionButtonStyle);
         TextButton threePlayers = new TextButton("3", optionButtonStyle);
@@ -61,6 +67,7 @@ public class CreateLobbyScreen extends Stage {
         Table maxPlayersTable = new Table();
 
         table.add(screenLabel).padBottom(10).colspan(2).center().row();
+        table.add(statusLabel).padBottom(10).colspan(2).center().row();
         table.add(maxPlayersLabel).width(200).padBottom(10).row();
         maxPlayersTable.add(twoPlayers).width(50).padBottom(10).expandX();
         maxPlayersTable.add(threePlayers).width(50).padBottom(10).padLeft(100).padRight(100).expandX();
@@ -77,18 +84,35 @@ public class CreateLobbyScreen extends Stage {
 
         addActor(table);
 
+        lobbyOperationListener = result -> {
+            if (result.success && result.lobbyState != null) {
+                Gdx.app.postRunnable(() -> game.switchScreen(new GameLobbyScreen(game)));
+                return;
+            }
+            if (result.message != null && !result.message.isBlank()) {
+                statusLabel.setText(result.message);
+            } else {
+                statusLabel.setText("Failed to create lobby.");
+            }
+        };
+        NetworkManager.setLobbyOperationListener(lobbyOperationListener);
+
         createLobbyButton.addListener(new ClickListener() {
-            /** Sends the selected lobby settings and opens the lobby screen. */
+            /** Sends the selected lobby settings to the server. */
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                statusLabel.setText("");
+                if (!NetworkManager.isConnected()) {
+                    statusLabel.setText("Server is not available");
+                    return;
+                }
+
                 Network.LobbySettings settings = new Network.LobbySettings();
                 settings.maxPlayers = Integer.parseInt(maxPlayersButtonGroup.getChecked().getText().toString());
                 settings.lobbyMode = lobbyModeButtonGroup.getChecked().getText().toString();
                 settings.fillWithBots = "Yes".contentEquals(botsButtonGroup.getChecked().getText());
 
-                // There seems to be something missing here
-
-                Gdx.app.postRunnable(() -> game.switchScreen(new GameLobbyScreen(game)));
+                NetworkManager.createLobby(settings);
             }
         });
 
@@ -99,6 +123,13 @@ public class CreateLobbyScreen extends Stage {
                 Gdx.app.postRunnable(() -> game.switchScreen(new JoinGameLobbyScreen(game)));
             }
         });
+    }
+
+    /** Clears the lobby operation listener when this screen is closed. */
+    @Override
+    public void dispose() {
+        NetworkManager.clearLobbyOperationListener(lobbyOperationListener);
+        super.dispose();
     }
 
     /** Creates the visual style for selectable lobby option buttons. */
